@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // --- Validation Helpers ---
+
+    function isValidArticle(data) {
+      return data.keys().hasAll(['id', 'category', 'headline', 'description', 'source', 'time', 'url']) &&
+             data.keys().size() == 8 && // including calculated fields if any
+             data.id is string && data.id.size() <= 128 &&
+             data.category is string && data.category.size() <= 50 &&
+             data.headline is string && data.headline.size() <= 256 &&
+             data.description is string && data.description.size() <= 1000 &&
+             data.source is string && data.source.size() <= 100 &&
+             data.time is string && data.time.size() <= 64 &&
+             data.url is string && data.url.size() <= 512;
+    }
+
+    function isValidSubscription(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+             data.keys().size() == 2 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    // --- Collection Rules ---
+
+    // Articles: Public Read, No Client Write
+    match /articles/{articleId} {
+      allow read: if true;
+      allow write: if false; // Only Admin SDK (server) writes here
+    }
+
+    // Subscriptions: Public Create, No Read/Update/Delete
+    match /subscriptions/{subId} {
+      allow create: if isValidSubscription(incoming());
+      allow read, update, delete: if false;
+    }
+  }
+}

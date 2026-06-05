@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Article": {
+      "title": "Article",
+      "description": "Traffic engineering news article",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "category": { "type": "string" },
+        "color": { "type": "string" },
+        "headline": { "type": "string" },
+        "description": { "type": "string" },
+        "source": { "type": "string" },
+        "time": { "type": "string", "description": "ISO date for sorting" },
+        "url": { "type": "string" }
+      },
+      "required": ["id", "category", "headline", "description", "source", "time"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Mailing list subscription",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "Innovation": {
+      "title": "Innovation",
+      "description": "Traffic tech innovation spotlight",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "iconName": { "type": "string" },
+        "description": { "type": "string" },
+        "source": { "type": "string" },
+        "date": { "type": "string" }
+      },
+      "required": ["id", "title", "subtitle", "iconName"]
+    }
+  },
+  "firestore": {
+    "articles": {
+      "schema": "Article",
+      "description": "Daily news articles"
+    },
+    "subscriptions": {
+      "schema": "Subscription",
+      "description": "User subscriptions"
+    },
+    "innovations": {
+      "schema": "Innovation",
+      "description": "Technical innovations and spotlight"
+    }
+  }
+}
